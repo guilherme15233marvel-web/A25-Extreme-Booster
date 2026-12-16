@@ -21,16 +21,20 @@ jobs:
 
       - name: Extrair projeto
         run: |
-          unzip A25ExtremeBooster-source.zip -d source
-          find source -name gradlew -exec chmod +x {} \;
+          unzip -o A25ExtremeBooster-source.zip -d source
+          find source -type f -name gradlew -exec chmod +x {} \;
+
+      - name: Localizar projeto
+        run: |
+          find source -name gradlew -print
 
       - name: Compilar APK
         run: |
-          cd source/A25ExtremeBooster
+          cd "$(dirname "$(find source -name gradlew -print -quit)")"
           ./gradlew assembleDebug
 
       - name: Salvar APK
         uses: actions/upload-artifact@v4
         with:
           name: A25-Extreme-Booster
-          path: source/A25ExtremeBooster/app/build/outputs/apk/debug/app-debug.apk
+          path: source/**/app/build/outputs/apk/debug/app-debug.apk
