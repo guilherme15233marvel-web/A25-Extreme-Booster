@@ -1,0 +1,36 @@
+name: Build APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extrair projeto
+        run: |
+          unzip A25ExtremeBooster-source.zip -d source
+          find source -name gradlew -exec chmod +x {} \;
+
+      - name: Compilar APK
+        run: |
+          cd source/A25ExtremeBooster
+          ./gradlew assembleDebug
+
+      - name: Salvar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: A25-Extreme-Booster
+          path: source/A25ExtremeBooster/app/build/outputs/apk/debug/app-debug.apk
