@@ -10,31 +10,33 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Baixar projeto
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Preparar Java
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
       - name: Extrair projeto
-        run: |
-          unzip -o A25ExtremeBooster-source.zip -d source
-          find source -type f -name gradlew -exec chmod +x {} \;
+        run: unzip -o A25ExtremeBooster-source.zip -d source
 
       - name: Localizar projeto
         run: |
-          find source -name gradlew -print
+          find source -type f | head -100
+          find source -name settings.gradle -o -name settings.gradle.kts
 
       - name: Compilar APK
         run: |
-          cd "$(dirname "$(find source -name gradlew -print -quit)")"
-          ./gradlew assembleDebug
+          PROJECT_DIR="$(dirname "$(find source -name settings.gradle -o -name settings.gradle.kts | head -1)")"
+          cd "$PROJECT_DIR"
+          gradle assembleDebug
 
       - name: Salvar APK
         uses: actions/upload-artifact@v4
         with:
           name: A25-Extreme-Booster
-          path: source/**/app/build/outputs/apk/debug/app-debug.apk
+          path: source/**/app/build/outputs/apk/debug/*.apk
