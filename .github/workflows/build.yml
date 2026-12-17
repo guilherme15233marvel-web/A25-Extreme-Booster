@@ -1,64 +1,42 @@
+name: Build APK
 
-nome: Construir APK
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/build.yml'
 
-em:
+jobs:
+  build:
+    runs-on: ubuntu-latest
 
-workflow_dispatch:
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
 
-push:
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
 
-caminhos:
+      - name: Instalar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
 
-- '.github/workflows/build.yml'
+      - name: Extrair projeto
+        run: unzip -o A25ExtremeBooster-source.zip -d source
 
-tarefas:
+      - name: Compilar
+        run: |
+          PROJECT_DIR="$(dirname "$(find source -name settings.gradle -o -name settings.gradle.kts | head -1)")"
+          echo "Projeto encontrado em: $PROJECT_DIR"
+          cd "$PROJECT_DIR"
+          gradle assembleDebug
 
-build:
-
-runs-on: ubuntu-latest
-
-etapas:
-
-- nome: Baixar projeto
-
-uses: actions/checkout@v4
-
-- nome: Preparar Java
-
-uses: actions/setup-java@v4
-
-with:
-
-distribution: temurin
-
-java-version: '17'
-
-- nome: Instalar Gradle
-
-uses: gradle/actions/setup-gradle@v4
-
-with:
-
-gradle-version: '8.11.1'
-
-- nome: Extrair projeto
-
-run: unzip -o A25ExtremeBooster-source.zip -d source
-
-- nome: Compilar
-
-run: | PROJECT_DIR="$(dirname "$(find source -name settings.gradle -o -name settings.gradle.kts | head -1)")"
-
-echo "Projeto encontrado em: $PROJECT_DIR"
-
-cd "$PROJECT_DIR"
-
-gradle assembleDebug
-
-- name: Salvar APK
-uses: actions/upload-artifact@v4
-with:
-
-name: A25-Extreme-Booster
-
-path: '**/app/build/outputs/apk/debug/*.apk' 
+      - name: Salvar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: A25-Extreme-Booster
+          path: '**/app/build/outputs/apk/debug/*.apk'
